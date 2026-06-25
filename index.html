@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080a0b">
+  <title>Dinis e claudia LDA - Orçamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <form class="login-card" id="loginForm">
+      <div class="login-brand">DINIS E CLAUDIA LDA</div>
+      <div class="login-subtitle">METALURGIA · SERRALHARIA</div>
+      <h1>ENTRAR</h1>
+      <label>
+        <span>UTILIZADOR</span>
+        <input id="loginUser" type="email" autocomplete="username" placeholder="Email" required>
+      </label>
+      <label>
+        <span>PALAVRA-PASSE</span>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Palavra-passe" required>
+      </label>
+      <p class="login-error hidden" id="loginError">Utilizador ou palavra-passe incorretos.</p>
+      <button type="submit">ENTRAR</button>
+    </form>
+  </section>
+
+  <div class="app-shell auth-locked" id="appShell">
+    <aside class="sidebar" id="sidebar">
+      <button class="brand" id="brandHome" type="button" aria-label="Voltar aos orçamentos">
+        <div class="brand-mark">DINIS E CLAUDIA LDA</div>
+        <div class="brand-subtitle">METALURGIA · SERRALHARIA</div>
+      </button>
+
+      <nav class="nav">
+        <p class="nav-label">PRINCIPAL</p>
+        <button class="nav-item active" data-view="quotes">
+          <span class="nav-icon">▣</span> Orçamentos
+        </button>
+        <button class="nav-item" data-view="saved">
+          <span class="nav-icon">◲</span> Guardados
+          <span class="nav-count" id="savedCount">0</span>
+        </button>
+        <p class="nav-label">GESTÃO</p>
+        <button class="nav-item" data-view="materials">
+          <span class="nav-icon">◇</span> Materiais
+        </button>
+        <button class="nav-item" data-view="data">
+          <span class="nav-icon">▣</span> Dados
+        </button>
+        <button class="nav-item" data-view="finance">
+          <span class="nav-icon">€</span> Finanças
+        </button>
+        <button class="nav-item" data-view="invoices">
+          <span class="nav-icon">▤</span> Faturas
+        </button>
+      </nav>
+
+      <div class="storage-note">▣ &nbsp;Dados guardados neste navegador</div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menu">☰</button>
+        <span id="pageTitle">GERAR ORÇAMENTO</span>
+        <button class="logout-button" id="logoutBtn">SAIR</button>
+        <button class="new-quote" id="newQuoteBtn">+ NOVO</button>
+      </header>
+
+      <section class="view active" id="quotesView">
+        <section class="catalog-panel">
+          <div class="section-heading">
+            <span class="results-count" id="resultsCount"></span>
+          </div>
+
+          <div class="catalog-tools">
+            <select id="categoryFilter" aria-label="Filtrar categoria">
+              <option value="">Todas as categorias</option>
+            </select>
+            <label class="search-box">
+              <span>⌕</span>
+              <input id="searchInput" type="search" placeholder="Procurar material...">
+            </label>
+          </div>
+
+          <div class="catalog-table-wrap">
+            <table class="catalog-table">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Categoria</th>
+                  <th>Preço</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="catalogBody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="catalogEmpty">Nenhum material encontrado.</div>
+          </div>
+        </section>
+
+        <section class="quote-panel">
+          <div class="quote-header">
+            <div class="quote-brand">
+              <div class="quote-brand-name">DINIS E CLAUDIA LDA</div>
+              <div class="quote-brand-subtitle">METALURGIA · SERRALHARIA</div>
+              <span class="quote-status" id="quoteStatus">NOVO</span>
+            </div>
+          </div>
+
+          <div class="client-fields">
+            <label>
+              <span>CLIENTE *</span>
+              <input id="clientName" type="text" placeholder="Nome do cliente">
+            </label>
+            <label>
+              <span>MORADA DO CLIENTE</span>
+              <input id="clientAddress" type="text" placeholder="Morada e código postal">
+            </label>
+            <label>
+              <span>CONTACTO / NIF</span>
+              <input id="clientContact" type="text" placeholder="Telefone, email ou NIF">
+            </label>
+          </div>
+
+          <div class="quote-items" id="quoteItems">
+            <div class="quote-placeholder" id="quotePlaceholder">
+              <span>＋</span>
+              Adiciona materiais do catálogo
+            </div>
+            <div class="quote-attachments hidden" id="quoteAttachments"></div>
+          </div>
+
+          <div class="quote-summary">
+            <textarea id="notes" placeholder="Observações..."></textarea>
+            <div class="summary-row"><span>Subtotal</span><strong id="subtotal">0,00 €</strong></div>
+            <div class="summary-row tax-row">
+              <label>IVA <input id="taxRate" type="number" min="0" max="100" value="23"> %</label>
+              <strong id="taxAmount">0,00 €</strong>
+            </div>
+            <div class="total-row"><span>TOTAL</span><strong id="total">0,00 €</strong></div>
+            <div class="quote-actions">
+              <input id="attachmentInput" type="file" accept="image/*" multiple hidden>
+              <button id="viewAttachmentsBtn" class="secondary-action">
+                <span class="action-icon">⌘</span>
+                <span>ANEXOS</span>
+              </button>
+              <button id="saveBtn" class="secondary-action"><span class="action-icon">▣</span><span>GUARDAR</span></button>
+              <button id="printBtn" class="primary-action"><span class="action-icon">▤</span><span>IMPRIMIR</span></button>
+              <button id="pdfBtn" class="primary-action"><span class="action-icon">PDF</span><span>PDF</span></button>
+              <button id="sendBtn" class="primary-action send-action"><span class="action-icon">✈</span><span>ENVIAR</span></button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view simple-view" id="savedView">
+        <div class="saved-toolbar">
+          <span class="results-count" id="savedResultsCount"></span>
+          <label class="saved-search">
+            <span>⌕</span>
+            <input id="savedSearchInput" type="search" placeholder="Pesquisar pelo nome do cliente...">
+          </label>
+        </div>
+        <div class="saved-table-wrap">
+          <table class="saved-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Contacto / NIF</th>
+                <th>Materiais</th>
+                <th>Data</th>
+                <th>Total</th>
+                <th>Estado</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="savedGrid"></tbody>
+          </table>
+          <div class="empty-card hidden" id="savedEmpty">Ainda não existem orçamentos guardados.</div>
+        </div>
+      </section>
+
+      <section class="view materials-view" id="materialsView">
+        <aside class="category-panel">
+          <div class="category-panel-title">
+            <span>CATEGORIAS</span>
+            <div class="category-title-actions">
+              <button id="editCategoryBtn" title="Mudar nome da categoria selecionada">✎</button>
+              <button id="addCategoryBtn" title="Adicionar categoria">+</button>
+            </div>
+          </div>
+          <div class="category-list" id="categoryList"></div>
+        </aside>
+
+        <section class="materials-panel">
+          <div class="materials-toolbar">
+            <h1 id="selectedCategoryTitle">MATERIAIS</h1>
+            <label class="materials-search">
+              <span>⌕</span>
+              <input id="materialsSearchInput" type="search" placeholder="Procurar...">
+            </label>
+            <button class="add-material-btn" id="addMaterialBtn">+ MATERIAL</button>
+            <button class="icon-action" id="editMaterialBtn" title="Editar material selecionado">✎</button>
+            <button class="icon-action danger" id="deleteMaterialBtn" title="Eliminar material selecionado">♲</button>
+          </div>
+
+          <div class="materials-table-wrap">
+            <table class="materials-table">
+              <thead>
+                <tr>
+                  <th>Material</th>
+                  <th>Preço (€)</th>
+                  <th>Unid.</th>
+                  <th>Atualizado</th>
+                </tr>
+              </thead>
+              <tbody id="materialsTableBody"></tbody>
+            </table>
+            <div class="empty-state hidden" id="materialsEmpty">Nenhum material nesta categoria.</div>
+          </div>
+        </section>
+      </section>
+
+      <section class="view data-view" id="dataView">
+        <div class="data-content" id="dataContent">
+          <div class="data-header">
+            <div>
+              <span>GESTÃO INTERNA</span>
+              <h1>DADOS</h1>
+            </div>
+          </div>
+
+          <div class="employee-stats">
+            <article><strong id="employeeTotal">0</strong><span>Funcionários</span></article>
+            <article><strong id="employeeActive">0</strong><span>Ativos</span></article>
+            <article><strong id="employeeDepartments">0</strong><span>Funções diferentes</span></article>
+          </div>
+
+          <section class="employee-manager">
+            <form class="employee-form" id="employeeForm">
+              <input id="employeeEditId" type="hidden">
+              <div class="employee-form-title">
+                <h2 id="employeeFormTitle">NOVO FUNCIONÁRIO</h2>
+                <button type="button" class="hidden" id="cancelEmployeeEdit">CANCELAR EDIÇÃO</button>
+              </div>
+              <label>
+                <span>NOME *</span>
+                <input id="employeeName" type="text" required>
+              </label>
+              <label>
+                <span>FUNÇÃO</span>
+                <input id="employeeRole" type="text" placeholder="Ex.: Serralheiro">
+              </label>
+              <label>
+                <span>CONTACTO</span>
+                <input id="employeeContact" type="text" placeholder="Telefone ou email">
+              </label>
+              <label>
+                <span>NIF</span>
+                <input id="employeeNif" type="text">
+              </label>
+              <label>
+                <span>DATA DE ENTRADA</span>
+                <input id="employeeStartDate" type="date">
+              </label>
+              <label>
+                <span>ESTADO</span>
+                <select id="employeeStatus">
+                  <option value="Ativo">Ativo</option>
+                  <option value="Inativo">Inativo</option>
+                  <option value="Férias">Férias</option>
+                  <option value="Baixa">Baixa</option>
+                </select>
+              </label>
+              <label class="employee-notes-field">
+                <span>OBSERVAÇÕES</span>
+                <textarea id="employeeNotes" placeholder="Informação interna..."></textarea>
+              </label>
+              <button class="save-employee-button" type="submit">GUARDAR FUNCIONÁRIO</button>
+            </form>
+
+            <div class="employee-list-panel">
+              <div class="employee-list-toolbar">
+                <h2>FUNCIONÁRIOS</h2>
+                <label>
+                  <span>⌕</span>
+                  <input id="employeeSearch" type="search" placeholder="Pesquisar funcionário...">
+                </label>
+              </div>
+              <div class="employee-table-wrap">
+                <table class="employee-table">
+                  <thead>
+                    <tr>
+                      <th>Nome</th>
+                      <th>Função</th>
+                      <th>Contacto</th>
+                      <th>Estado</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeeTableBody"></tbody>
+                </table>
+                <div class="empty-state hidden" id="employeeEmpty">Ainda não existem funcionários registados.</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view finance-view" id="financeView">
+        <div class="data-lock" id="financeLock">
+          <form class="data-lock-card" id="financeUnlockForm">
+            <span class="data-lock-icon">€</span>
+            <h1>FINANÇAS CONFIDENCIAIS</h1>
+            <p>Introduz a palavra-passe especial para consultar recebimentos, dívidas e despesas.</p>
+            <label>
+              <span>PALAVRA-PASSE ESPECIAL</span>
+              <input id="financePassword" type="password" autocomplete="off" placeholder="Palavra-passe" required>
+            </label>
+            <p class="data-lock-error hidden" id="financeLockError">Palavra-passe incorreta.</p>
+            <button type="submit">DESBLOQUEAR</button>
+          </form>
+        </div>
+
+        <div class="finance-content hidden" id="financeContent">
+          <div class="data-header">
+            <div>
+              <span>GESTÃO CONFIDENCIAL</span>
+              <h1>FINANÇAS</h1>
+            </div>
+            <button class="lock-data-button" id="lockFinanceBtn">BLOQUEAR ÁREA</button>
+          </div>
+
+          <div class="finance-cards">
+            <article><span>VALOR DOS ORÇAMENTOS</span><strong id="financeQuoted">0,00 €</strong></article>
+            <article class="positive"><span>RECEBIDO</span><strong id="financeReceived">0,00 €</strong></article>
+            <article class="warning"><span>POR RECEBER</span><strong id="financeReceivable">0,00 €</strong></article>
+            <article class="danger"><span>DESPESAS PENDENTES</span><strong id="financePendingExpenses">0,00 €</strong></article>
+            <article><span>SALDO ATUAL</span><strong id="financeBalance">0,00 €</strong></article>
+          </div>
+
+          <section class="finance-calendar-section">
+            <div class="finance-calendar-header">
+              <div>
+                <span>VISÃO MENSAL</span>
+                <h2>CALENDÁRIO DE FATURAÇÃO</h2>
+                <small id="financeCalendarSummary"></small>
+              </div>
+              <div class="finance-calendar-navigation">
+                <button type="button" id="financeCalendarPrevious" aria-label="Mês anterior">‹</button>
+                <strong id="financeCalendarTitle"></strong>
+                <button type="button" id="financeCalendarToday">HOJE</button>
+                <button type="button" id="financeCalendarNext" aria-label="Mês seguinte">›</button>
+              </div>
+            </div>
+            <div class="finance-calendar-layout">
+              <div class="finance-calendar-board">
+                <div class="finance-calendar-weekdays" aria-hidden="true">
+                  <span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span>
+                </div>
+                <div class="finance-calendar-grid" id="financeCalendarGrid"></div>
+              </div>
+              <aside class="finance-calendar-details" id="financeCalendarDetails"></aside>
+            </div>
+          </section>
+
+          <section class="finance-section finance-receipts-section">
+            <div class="finance-section-header">
+              <div>
+                <h2>RECEBIMENTOS DOS CLIENTES</h2>
+                <span id="financeQuotesHint">O valor é obtido diretamente dos orçamentos guardados.</span>
+              </div>
+              <label class="finance-search">
+                <span>⌕</span>
+                <input id="financeQuoteSearch" type="search" placeholder="Pesquisar cliente...">
+              </label>
+            </div>
+            <div class="finance-table-wrap">
+              <table class="finance-table">
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Data</th>
+                    <th>Orçamento</th>
+                    <th>Pagamento</th>
+                    <th>Recebido</th>
+                    <th>Em dívida</th>
+                  </tr>
+                </thead>
+                <tbody id="financeQuotesBody"></tbody>
+              </table>
+              <div class="empty-state hidden" id="financeQuotesEmpty">Sem orçamentos guardados.</div>
+            </div>
+          </section>
+
+          <section class="finance-section expenses-section">
+            <form class="expense-form" id="expenseForm">
+              <div class="expense-form-title">
+                <h2>NOVO PAGAMENTO / DESPESA</h2>
+                <span>Regista valores que a empresa tem de pagar.</span>
+              </div>
+              <label>
+                <span>DESCRIÇÃO *</span>
+                <input id="expenseDescription" type="text" required placeholder="Ex.: Fornecedor de ferro">
+              </label>
+              <label>
+                <span>VALOR *</span>
+                <input id="expenseAmount" type="number" min="0.01" step="0.01" required>
+              </label>
+              <label>
+                <span>VENCIMENTO</span>
+                <input id="expenseDueDate" type="date">
+              </label>
+              <label>
+                <span>ESTADO</span>
+                <select id="expenseStatus">
+                  <option value="Pendente">Pendente</option>
+                  <option value="Pago">Pago</option>
+                </select>
+              </label>
+              <button type="submit">ADICIONAR</button>
+            </form>
+
+            <div class="expense-list">
+              <div class="finance-section-header">
+                <div>
+                  <h2>PAGAMENTOS DA EMPRESA</h2>
+                  <span>Despesas pendentes e concluídas.</span>
+                </div>
+              </div>
+              <div class="finance-table-wrap">
+                <table class="finance-table expense-table">
+                  <thead>
+                    <tr>
+                      <th>Descrição</th>
+                      <th>Vencimento</th>
+                      <th>Valor</th>
+                      <th>Estado</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="expensesBody"></tbody>
+                </table>
+                <div class="empty-state hidden" id="expensesEmpty">Sem despesas registadas.</div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view invoices-view" id="invoicesView">
+        <div class="invoices-content" id="invoicesContent">
+          <div class="data-header invoices-header">
+            <div>
+              <span>GESTÃO DE DOCUMENTOS</span>
+              <h1>FATURAS</h1>
+            </div>
+            <div class="invoices-header-summary">
+              <span id="invoicesCount">0 DOCUMENTOS</span>
+              <strong id="invoicesTotal">0,00 €</strong>
+            </div>
+          </div>
+
+          <div class="invoices-toolbar">
+            <div>
+              <strong>ORÇAMENTOS</strong>
+              <span>Consulte os documentos e organize os respetivos anexos.</span>
+            </div>
+            <label class="invoices-search">
+              <span>⌕</span>
+              <input id="invoicesSearch" type="search" placeholder="Pesquisar cliente ou número...">
+            </label>
+          </div>
+
+          <div class="invoices-table-wrap">
+            <table class="invoices-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Orçamento</th>
+                  <th>Data</th>
+                  <th>Total</th>
+                  <th>Pagamento</th>
+                  <th>Anexos</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="invoicesList"></tbody>
+            </table>
+            <div class="invoices-empty hidden" id="invoicesEmpty">
+              <strong>SEM DOCUMENTOS</strong>
+              <span>Os orçamentos guardados aparecerão aqui automaticamente.</span>
+            </div>
+          </div>
+          <section class="invoice-detail hidden" id="invoiceDetail"></section>
+          <input id="invoiceAttachmentInput" type="file" accept="image/*,application/pdf" multiple hidden>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="material-modal hidden" id="materialModal">
+    <div class="material-modal-backdrop" data-close-material-modal></div>
+    <form class="material-modal-card" id="materialForm">
+      <div class="material-modal-header">
+        <div>
+          <span>GESTÃO DE MATERIAIS</span>
+          <h2 id="materialModalTitle">NOVO MATERIAL</h2>
+        </div>
+        <button type="button" data-close-material-modal aria-label="Fechar">×</button>
+      </div>
+
+      <label class="material-form-field full">
+        <span>NOME DO MATERIAL *</span>
+        <input id="materialFormName" type="text" required placeholder="Ex.: Tubo quadrado 40x40">
+      </label>
+      <label class="material-form-field full">
+        <span>CATEGORIA *</span>
+        <select id="materialFormCategory" required></select>
+      </label>
+      <label class="material-form-field full hidden" id="newCategoryField">
+        <span>NOVA CATEGORIA *</span>
+        <input id="materialFormNewCategory" type="text" placeholder="Nome da nova categoria">
+      </label>
+      <label class="material-form-field">
+        <span>PREÇO (€) *</span>
+        <input id="materialFormPrice" type="number" min="0" step="0.01" required placeholder="0,00">
+      </label>
+      <label class="material-form-field">
+        <span>UNIDADE *</span>
+        <select id="materialFormUnit" required>
+          <option value="m/l">Metro linear (m/l)</option>
+          <option value="un">Unidade (un)</option>
+          <option value="hora">Hora</option>
+          <option value="placa">Placa</option>
+          <option value="par">Par</option>
+          <option value="kg">Quilograma (kg)</option>
+          <option value="m²">Metro quadrado (m²)</option>
+        </select>
+      </label>
+
+      <div class="material-modal-actions">
+        <button type="button" class="material-cancel" data-close-material-modal>CANCELAR</button>
+        <button type="submit" class="material-submit">GUARDAR MATERIAL</button>
+      </div>
+    </form>
+  </div>
+
+  <section class="print-quote-document" id="printQuoteDocument">
+    <header class="print-quote-header">
+      <div class="print-company-details">
+        <strong>DINIS E CLAUDIA LDA</strong>
+        <span>METALURGIA · SERRALHARIA</span>
+        <address>
+          Travessa da Fábrica n.º 159<br>
+          4615-239 Borba de Godim<br>
+          Telemóvel: 911 136 485
+        </address>
+      </div>
+      <section class="print-client-section">
+        <span>DADOS DO CLIENTE</span>
+        <address>
+          <strong id="printClientName"></strong>
+          <span id="printClientAddress"></span>
+          <span id="printClientContact"></span>
+        </address>
+      </section>
+      <div class="print-quote-meta">
+        <span>ORÇAMENTO</span>
+        <strong id="printQuoteNumber"></strong>
+        <small id="printQuoteDate"></small>
+      </div>
+    </header>
+
+    <section class="print-materials-section">
+      <h2>MATERIAIS E SERVIÇOS</h2>
+      <table class="print-materials-table">
+        <thead><tr><th>Descrição</th><th>Unid.</th><th>Qtd.</th><th>Preço unitário</th><th>Total</th></tr></thead>
+        <tbody id="printMaterialsBody"></tbody>
+      </table>
+    </section>
+
+    <section class="print-totals-section">
+      <div><span>Subtotal</span><strong id="printSubtotal"></strong></div>
+      <div><span id="printTaxLabel">IVA</span><strong id="printTax"></strong></div>
+      <div class="print-grand-total"><span>TOTAL</span><strong id="printTotal"></strong></div>
+    </section>
+
+    <section class="print-notes-section hidden" id="printNotesSection">
+      <h2>OBSERVAÇÕES</h2>
+      <p id="printNotes"></p>
+    </section>
+
+    <section class="print-attachments-section hidden" id="printAttachmentsSection">
+      <h2>ANEXOS</h2>
+      <div class="print-attachments-grid" id="printAttachments"></div>
+    </section>
+
+    <footer class="print-quote-footer">
+      <span>DINIS E CLAUDIA LDA</span>
+      <span>Travessa da Fábrica n.º 159 · 4615-239 Borba de Godim · 911 136 485</span>
+    </footer>
+  </section>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
